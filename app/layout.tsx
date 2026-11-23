@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Rishabh Mishra — A little curiosity. One continuous thread.",
+  title: "Rishabh Mishra — Software Developer's Portfolio.",
   description: "Software developer in Baikunthpur, Chhattisgarh, India. Java, Spring Boot, Android, and the thoughtful details in between. Explore projects, a résumé, field notes, and Loop, a little yarn companion.",
   icons: {
     icon: "/favicon.svg",
