@@ -1,0 +1,184 @@
+/* The yarn stays dark in both themes. The strands and tail change contrast. */
+.loop-drawing {
+  --yarn: #161616;
+  --yarn-edge: #191919;
+  --yarn-stitch: #dedbd1;
+  --yarn-face: #222;
+  overflow: visible;
+  display: block;
+}
+[data-theme="dark"] .loop-drawing {
+  --yarn: #111;
+  --yarn-face: #191919;
+  --yarn-edge: #d9d2bd;
+  --yarn-stitch: #aaa38f;
+}
+.loop-yarn { fill: var(--yarn); stroke: var(--yarn-edge); stroke-width: 2; }
+.loop-face-patch { fill: var(--yarn-face); }
+.loop-strands, .loop-limbs, .loop-tail, .loop-face-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.loop-strands { stroke: var(--yarn-stitch); stroke-width: 4; }
+.loop-limbs, .loop-tail { stroke: var(--yarn-edge); stroke-width: 4.5; }
+.loop-face-line { stroke: #fbf6ea; stroke-width: 2.7; }
+.loop-blush { stroke: #e18a83; stroke-width: 2.8; stroke-linecap: round; }
+.loop-tear { fill: #a6d9ff; }
+.loop-eye { transform-box: fill-box; transform-origin: center; }
+.loop-tail { transform-origin: 103px 75px; }
+
+.loop-playground { margin-top: 10px; border: 1px solid var(--line); background: var(--surface); }
+.loop-track {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(143px, 14vw, 198px);
+  background: var(--loop-stage, #efede5);
+}
+.loop-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--loop-light, radial-gradient(ellipse at 50% 81%, #fffaf0 0%, transparent 52%));
+  pointer-events: none;
+}
+.loop-track::after {
+  content: "";
+  position: absolute;
+  inset: auto 12% 24px;
+  border-bottom: 1px solid var(--line);
+  pointer-events: none;
+  z-index: -1;
+}
+[data-theme="dark"] .loop-track {
+  --loop-stage: #000;
+  --loop-light:
+    radial-gradient(ellipse at 50% 84%, #8073547a, transparent 39%),
+    conic-gradient(from 145deg at 50% -14%, transparent 4deg, #f7e2a517 13deg,
+      #f7e2a538 35deg, #f7e2a517 57deg, transparent 66deg);
+}
+.loop-scene { position: absolute; inset: 0; }
+.loop-runner {
+  position: absolute;
+  left: 50%;
+  bottom: 19px;
+  width: clamp(88px, 10vw, 129px);
+  border-radius: 45%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateX(-45%);
+}
+.loop-runner .loop-drawing { width: 100%; height: auto; }
+.loop-ball { position: absolute; display: block; bottom: 25px; }
+.loop-ball { left: 66%; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; }
+.loop-snack-yarn {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+}
+.loop-fx { position: absolute; left: 64%; top: -5px; color: var(--accent); font-size: 18px; font-weight: 700; }
+.loop-name-tag, .loop-speech {
+  position: absolute;
+  z-index: 2;
+  padding: 4px 9px;
+  color: var(--ink);
+  background: var(--page);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+.loop-name-tag {
+  opacity: 0;
+  top: 9px;
+  left: 10px;
+  text-transform: uppercase;
+  font: 10px/1.4 var(--mono);
+  letter-spacing: .08em;
+}
+.loop-speech {
+  top: 8px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  transform: translateX(-50%);
+  border-radius: 10px;
+  font-size: 13px;
+  text-align: center;
+}
+.loop-speech:empty { padding: 0; border: 0; }
+.loop-speech:not(:empty)::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  background: var(--page);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: translateY(-3px) rotate(45deg);
+}
+[data-talking="true"] .loop-name-tag { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .loop-name-tag { animation: yarn-name 12s ease 1.5s infinite; }
+  .loop-eye { animation: yarn-blink 5s ease-in-out infinite; }
+  .loop-tail { animation: yarn-tail 1.6s ease-in-out infinite alternate; }
+  [data-expression="sleep"] { animation: yarn-nap 2s ease-in-out infinite alternate; }
+  [data-mood="sleep"] .loop-fx { animation: yarn-drift 1.8s ease-out infinite; }
+  [data-mood="curious"] .loop-pupil { animation: yarn-look 2.4s ease-in-out; }
+  [data-mood="walk"] .loop-runner { animation: yarn-walk 2.75s ease-in-out; }
+  [data-mood="walk"] .loop-foot { animation: yarn-step .32s ease-in-out 8 alternate; }
+  [data-mood="curious"] .loop-runner { animation: yarn-lean .7s ease-out; }
+  [data-mood="play"] .loop-runner { animation: yarn-fetch 2.9s ease-in-out; }
+  [data-mood="play"] .loop-ball { animation: yarn-bounce 2.9s ease-in-out both; }
+  [data-mood="eat"] .loop-mouth { transform-origin: 66px 70px; animation: yarn-chew .25s ease-in-out .3s 10 alternate; }
+  [data-mood="eat"] .loop-snack-yarn { animation: yarn-snack 2.75s steps(9, end) .25s forwards; }
+  [data-mood="happy"] .loop-runner, [data-mood="surprised"] .loop-runner { animation: yarn-hop .65s ease; }
+  [data-mood="angry"] .loop-runner { animation: yarn-stomp .12s ease-in-out 6 alternate; }
+  [data-mood="sad"] .loop-tear { animation: yarn-tear 1.2s ease-in forwards; }
+  [data-mood="shy"] .loop-runner, [data-mood="dizzy"] .loop-runner { animation: yarn-lean .85s ease-in-out; }
+  [data-running="false"] * { animation-play-state: paused !important; }
+
+}
+@keyframes yarn-blink { 0%, 45%, 51%, 100% { scale: 1 1; } 48% { scale: 1 .10; } }
+@keyframes yarn-tail { to { transform: rotate(-9deg) translateY(-2px); } }
+@keyframes yarn-nap { to { transform: translateY(3px) scaleY(.94); } }
+@keyframes yarn-drift { from { opacity: 0; } 30% { opacity: 1; } to { transform: translate(6px,-15px); opacity: 0; } }
+@keyframes yarn-lean { 45% { transform: translateX(-45%) rotate(-9deg); } }
+@keyframes yarn-hop { 45% { transform: translate(-45%,-22px) rotate(7deg); } }
+@keyframes yarn-stomp { to { transform: translate(-39%,-4px) rotate(4deg); } }
+@keyframes yarn-tear { 75%, 100% { transform: translateY(10px); opacity: 0; } }
+@keyframes yarn-chew { to { transform: scale(1.35,.7); } }
+@keyframes yarn-snack { 95% { stroke-dasharray: .02 1; } to { stroke-dasharray: 0 1; opacity: 0; } }
+@keyframes yarn-look {
+  24% { transform: translate(-2.5px, 1px); }
+  58% { transform: translate(2.5px, -1px); }
+  86% { transform: translate(0, 0); }
+}
+@keyframes yarn-step { to { transform: translateY(-2px); } }
+@keyframes yarn-walk {
+  0%, 100% { left: 50%; }
+  32% { left: 36%; transform: translate(-45%, -2px) rotate(-7deg); }
+  70% { left: 61%; transform: translate(-45%, -4px) rotate(7deg); }
+}
+
+@keyframes yarn-fetch {
+  0%, 100% { left: 50%; }
+  18% { left: 33%; transform: translate(-45%,-8px) rotate(-12deg); }
+  47% { left: 56%; transform: translate(-45%,-22px) rotate(12deg); }
+  71% { left: 75%; transform: translate(-45%,-5px) rotate(-9deg); }
+}
+@keyframes yarn-bounce {
+  0% { left: 22%; bottom: 25px; }
+  34% { left: 48%; bottom: 82px; }
+  59% { left: 71%; bottom: 25px; }
+  72% { left: 76%; bottom: 37px; }
+  90%, 100% { left: 82%; bottom: 25px; }
+}
+
+@keyframes yarn-name {
+  0%, 23%, 100% { opacity: 0; }
+  5%, 18% { opacity: 1; }
+}

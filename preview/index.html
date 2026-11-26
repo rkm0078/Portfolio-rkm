@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Java backends, Android apps, and applied AI projects by Rishabh Mishra.">
+  <title>Rishabh Mishra — Software Developer</title>
+  <link rel="icon" href="/favicon.svg">
+  <script>(() => {
+  const hour = new Date().getHours();
+  let theme = hour >= 7 && hour < 19 ? 'light' : 'dark';
+  try {
+    const saved = localStorage.getItem('margin-theme');
+    if (saved === 'light' || saved === 'dark') theme = saved;
+  } catch {}
+  document.documentElement.dataset.theme = theme;
+})();</script>
+  <link rel="stylesheet" href="/portfolio.css">
+</head>
+<body><div id="root"></div><script type="module" src="/portfolio.js"></script></body>
+</html>

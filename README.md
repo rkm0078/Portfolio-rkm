@@ -1,123 +1,67 @@
-# Margin & Thread — Rishabh Mishra's Portfolio
+# Rishabh Mishra’s JavaScript portfolio
 
-An editorial developer portfolio built around handwritten manuscript details, a continuous red thread, and **Loop**, a small animated yarn companion that guides visitors through the work.
+A React portfolio with light and dark themes, an interactive thread drawing, three project studies, engineering notes, a résumé, and Loop, a little animated yarn ball. The editable interface uses JSX, which lets JavaScript components describe HTML elements.
 
-The site presents Rishabh Mishra's backend, Android, and applied AI experience through selected projects, internships, technical notes, an accessible résumé, and a conversational portfolio guide.
+## Open the portfolio
 
-## Highlights
+Install Node.js 22.13 or newer. Extract the ZIP and open a terminal in the folder containing this README. The ZIP includes a built preview, so you can start it immediately.
 
-- Responsive editorial interface with automatic day and night themes
-- Selected Java, Spring Boot, Android, Firebase, Room, and SQL projects
-- Internship experience and technical skills from the résumé
-- Résumé preview, accessible PDF view, and download
-- Draft engineering notes about API design, scheduled jobs, and local caching
-- Animated Loop companion with reduced-motion support
-- Factual offline portfolio guide when AI is unavailable
-- Optional OpenAI Responses API integration with bounded conversation history
-- Server-side validation, same-origin checks, timeouts, and request throttling
-
-## Technology
-
-- **UI:** React 19, Next.js 16, TypeScript, Tailwind CSS 4
-- **Runtime:** Vinext, Vite, Cloudflare Workers
-- **AI:** OpenAI Responses API
-- **Data layer:** Drizzle ORM with optional Cloudflare D1 support
-- **Quality:** ESLint, TypeScript strict mode, and endpoint checks
-
-## Project structure
-
-```text
-app/                 Page layout, global styles, and API routes
-components/          Loop, dialogs, project previews, and UI components
-lib/                 Portfolio content and factual guide logic
-public/              Résumé, preview image, fonts, and favicon
-db/                  Optional Drizzle and Cloudflare D1 integration
-tests/               Loop API and theme checks
-worker/              Cloudflare Worker entry point
+```sh
+npm start
 ```
 
-## Local development
+Open **http://127.0.0.1:5173**. On Windows, if PowerShell blocks npm scripts, use `npm.cmd start`. Press Ctrl+C to stop the server.
 
-Requirements:
+## Make a change
 
-- Node.js 22.13 or newer
-- npm
-
-Install and run:
-
-```bash
-npm install
-cp .dev.vars.example .dev.vars
+```sh
+npm ci
 npm run dev
 ```
 
-On Windows PowerShell, use:
+Open the same address. Edit the introduction in `lib/content.js`, save, then refresh the browser. The development command watches frontend source files. Restart it after editing server code. Run `npm run build` to regenerate the ready-to-run preview with your changes.
 
-```powershell
-npm.cmd install
-Copy-Item .dev.vars.example .dev.vars
-npm.cmd run dev
-```
+## Where to start reading
 
-Open `http://127.0.0.1:5173`.
+| File | What you can change |
+| --- | --- |
+| `lib/content.js` | Your name, introduction, links, internships, project details, skills, and articles |
+| `app/page.jsx` | The order of the sections and which dialog is open |
+| `components/Header.jsx` | The navigation links for desktop and mobile |
+| `components/PortfolioSections.jsx` | The introduction, project cards, experience, notes, résumé actions, and contact links |
+| `app/globals.css` | Colors, typography, spacing, breakpoints, and entrance animations |
+| `components/ThreadStudy.jsx` | The canvas drawing and the rotation between its three views |
+| `components/DetailDialog.jsx` | Project details, full articles, and the résumé preview |
+| `components/LoopPlayground.jsx` and `components/loop.css` | Loop’s activity rotation, animation, and spotlight |
+| `lib/loop-guide.js` | Loop’s built-in answers |
+| `lib/loop-api.js` | Shared server logic for validation, throttling, and optional AI replies |
+| `public/` | The résumé PDF, preview image, and favicon |
 
-## OpenAI configuration
+### Follow a click through the code
 
-Loop works without an API key by returning carefully bounded answers from the portfolio content. To enable conversational AI, set the server-side environment variable in `.dev.vars`:
+1. `Work` in `PortfolioSections.jsx` reads the projects list and draws one button per project.
+2. When a visitor selects HaloChat, the button passes that project to `onProject`.
+3. `app/page.jsx` saves the selection with React’s `useState`. React renders `DetailDialog` with the selected project.
+4. The dialog reads the description, stack, and feature list from that same object. Closing it clears the selection and returns keyboard focus to the project.
 
-```dotenv
-OPENAI_API_KEY="your-project-api-key"
-OPENAI_MODEL="gpt-4.1-mini"
-```
+### How motion works
 
-Keep API keys out of Git, browser code, screenshots, logs, and issue reports. Configure the same values as encrypted secrets in the hosting provider for production.
+The hero text enters once. An `IntersectionObserver` triggers a short reveal when a card comes into view. The thread illustration rotates when a visitor presses **Rotate**. With reduced motion enabled, it jumps directly to the next view. Loop lives beside the thread illustration. It walks, plays, snacks on wool, and naps on its own. Tap Loop or focus him and press Enter for a short reply. His name appears periodically. The animation pauses offscreen and follows the browser’s reduced-motion preference. Dark mode adds a spotlight. The theme selector is in the footer.
 
-## Checks
+### Optional guide API
 
-```bash
-npm run lint
-node node_modules/typescript/bin/tsc --noEmit
-node tests/loop-check.mjs
+The guide API is available to existing API clients through the local server and Cloudflare route. Both call `lib/loop-api.js`. The guide runs with the included portfolio facts out of the box. To use the original optional AI integration, the server reads its configuration from `.dev.vars` or server environment variables. The template `.dev.vars.example` lists the settings. Keep real credentials out of browser code and source control.
+
+### Tests and hosting
+
+```sh
+npm test
 npm run build
+npm start
 ```
 
-The endpoint test exercises validation, rate limiting, factual fallback behavior, theme boundaries, and the OpenAI request mapping without making a paid model call.
+The tests exercise the shared guide endpoint, theme boundaries, input validation, throttling, AI request mapping with a test response, and fallback behavior. The local server listens on the loopback interface.
 
-## Editing portfolio content
+The project also retains the JavaScript versions of the original Cloudflare Worker, Vinext setup, optional D1 example, connector integration, and reusable UI components. They are in `worker/`, `vite.config.js`, `db/`, `examples/`, `scripts/`, and `components/ui/`. For that hosting workflow use `npm run dev:worker`, `npm run build:worker`, and `npm run start:worker`. The Worker build writes its deployment configuration to `dist/server/wrangler.json`. The local preview uses the same React page and guide logic.
 
-Update `lib/content.ts` for profile information, experience, projects, skills, and technical notes.
-
-Replace both résumé assets together:
-
-- `public/rishabh-mishra-resume.pdf`
-- `public/resume-preview.webp`
-
-Project illustrations are intentionally presented as illustrations rather than screenshots of deployed products.
-
-## Deployment
-
-The project is prepared for Cloudflare Workers through Vinext. Build the Worker and deploy the generated configuration:
-
-```bash
-npm run build
-npx wrangler secret put OPENAI_API_KEY --config dist/server/wrangler.json
-npx wrangler deploy --config dist/server/wrangler.json
-```
-
-Add a custom domain from **Cloudflare → Workers & Pages → Settings → Domains & Routes**. Cloudflare provisions the DNS record and HTTPS certificate.
-
-## Architecture and safety
-
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the request flow, theme behavior, Loop's factual boundary, API limits, and production considerations.
-
-## Author
-
-**Rishabh Mishra** — Software Developer
-
-- GitHub: [rkm0078](https://github.com/rkm0078)
-- LinkedIn: [rishabh-mishra-cse](https://www.linkedin.com/in/rishabh-mishra-cse/)
-- Email: [rishabhm0078@gmail.com](mailto:rishabhm0078@gmail.com)
-
-## License
-
-The source code is available for portfolio review and learning. Personal content, résumé material, branding, and visual assets remain the property of Rishabh Mishra unless stated otherwise.
+Personal content, résumé material, branding, and visual assets belong to Rishabh Mishra unless otherwise stated. Third-party license notices are included with their respective files.

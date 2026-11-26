@@ -1,45 +1,19 @@
-# Margin & Thread
+# How the portfolio fits together
 
-Rishabh Mishra’s developer portfolio, combining the manuscript and red-thread concepts.
+## Page and data
 
-## Design decisions
+The page composes six React sections. The content module supplies the profile, projects, internships, and articles. A single selection in the page opens the project, note, or résumé dialog. Loop reads the theme through CSS. Its stage chooses its own activities and pauses offscreen.
 
-The supplied **System Design Interview: An Insider’s Guide** by Alex Xu informed the approach: begin with a small system, separate presentation from server-side work, cache static assets, and protect metered APIs. The relevant sections are Chapter 1 (single-server setup, cache and CDN) and Chapter 4 (server-side rate limiting and token buckets). The book is a design reference, not a website template, and its PDF is not distributed by this site.
+The local entry point is `local/client.jsx`. The Cloudflare build uses `app/layout.jsx` and `app/page.jsx`. Both use the same portfolio components and styles.
 
-One application serves the page and the `/api/loop` endpoint. The profile, experience, projects, and draft notes live in `lib/content.ts`. Both the page and Loop’s factual context use that same source. There is no database or vector index for this small, read-only portfolio.
+## Theme and artwork
 
-## What happens on a visit
+Auto mode uses the visitor’s local hour, with light mode from 07:00 until 19:00. The location clock shows India time. A small script applies a saved color preference before the first paint. The React theme hook updates the interface after a change.
 
-1. The browser receives the portfolio and static assets.
-2. The theme follows the visitor’s local time: light from 07:00 to 18:59, dark overnight. Light, Dark, and Auto controls override that behavior; the selected preference stays in local storage.
-3. Loop’s appearance follows the resolved theme. Motion respects the visitor’s reduced-motion preference and can be paused in the footer.
-4. A résumé preview opens the rendered first page of the actual supplied résumé. Download links serve the original PDF.
-5. Project notes and blog drafts open accessible native dialogs. Project illustrations are labelled; they are not presented as screenshots of shipped applications.
-6. A question to Loop goes to `/api/loop`. Without a model connection, the endpoint returns a clearly labelled preset portfolio-guide answer. With `OPENAI_API_KEY` configured, it calls the OpenAI Responses API using only the portfolio facts as personal context.
+The thread illustration draws a trefoil into one canvas. Each slice has a position, angle, and depth. Painting the most distant slices first gives the crossings a woven appearance. Resize events redraw the canvas. Rotation ends as soon as the new view is reached.
 
-## Loop boundary
+## Optional guide API
 
-- Secrets stay on the server. No key is sent to the browser.
-- Messages are limited to 1,200 characters; history is bounded to six turns.
-- The endpoint checks JSON input, body size and same-origin requests.
-- A small in-memory token bucket limits each visitor to a burst of 12 requests, refilling one request every five seconds.
-- This limiter is per worker instance, not a globally coordinated quota. Before a high-traffic public launch, use a platform-level limiter or shared durable counters for a global budget.
-- Model calls time out and fall back to the labelled factual guide. They do not block the portfolio itself.
-- Chats are held only in page memory. The application does not persist chat transcripts; model requests use `store: false`.
+API clients can send a question and up to six previous messages to `/api/loop`. The Node server or Worker route forwards the request to the shared handler. That handler checks the origin, content type, size, and message shape. A per-process token bucket allows a burst of 12 requests and refills one request every five seconds.
 
-## Editing
-
-- Personal information, experience, projects, draft blogs: `lib/content.ts`.
-- Main layout and interactions: `app/page.tsx`.
-- Color, spacing, responsive layouts, animations: `app/globals.css`.
-- Loop illustration and chat: `components/loop.tsx`.
-- Server-side model integration: `app/api/loop/route.ts`.
-- Résumé: replace `public/rishabh-mishra-resume.pdf` and regenerate `public/resume-preview.webp` from that PDF.
-
-## Runtime settings
-
-`OPENAI_API_KEY` enables conversational AI. `OPENAI_MODEL` optionally overrides the default `gpt-4.1-mini` model. Configure both through the hosting service’s secret settings; never commit their values. The OpenAI Developers connection is required to provision an API key through the supported workflow.
-
-API implementation references: https://developers.openai.com/api/reference/resources/responses/methods/create and https://developers.openai.com/api/docs/models/gpt-4.1-mini .
-
-The three blog entries are draft starter content. They are visibly marked **Draft** and can be edited or replaced before a public launch.
+The handler returns a built-in answer or calls the configured model. Model requests use a timeout and omit persistent storage. If the model is unavailable the handler returns a built-in answer.
